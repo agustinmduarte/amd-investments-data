@@ -708,25 +708,33 @@ ADR_K = (2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 100, 0.5, 0.25, 0.2, 0.1)
 
 
 def adr_fix(row, p, info, soft):
-    """Control de capitalización contra Yahoo: si nuestras acciones × precio dan k veces la capitalización
-    (k = ratio típico de ADR, p. ej. HSBC 1 ADR = 5 acciones), pasa las acciones a equivalentes ADR."""
+    """Control de acciones contra Yahoo (capitalización o, si falta, acciones en circulación del ticker que cotiza):
+    si las nuestras son k veces las de Yahoo (k = ratio típico de ADR, p. ej. HSBC 1 ADR = 5 acciones),
+    las pasa a equivalentes ADR. BRK-B: acciones equivalentes B = capitalización / precio."""
     t = row["t"]
     if t.endswith(".BA") or not row.get("shares") or not p.get("px") or (info.get("qcur") or "USD") != "USD":
         return
-    ym = info.get("mcap")
-    if not ym or ym <= 0:
+    ym, ys = info.get("mcap"), info.get("shares")
+    if t == "BRK-B" and ym:
+        row["shares"], row["sharesFrom"] = round(ym / p["px"] / 1e6, 3), "capitalización / precio (Yahoo)"
         return
-    ratio = row["shares"] * 1e6 * p["px"] / ym
-    if 0.85 <= ratio <= 1.18:
+    if ym and ym > 0:
+        ratio = row["shares"] * 1e6 * p["px"] / ym
+    elif ys and ys > 0:
+        ratio = row["shares"] * 1e6 / ys
+    else:
+        return
+    if 0.75 <= ratio <= 1.35:
         return
     for k in ADR_K:
-        if abs(ratio / k - 1) <= 0.08:
+        if abs(ratio / k - 1) <= 0.15:
             row["shares"] = round(row["shares"] / k, 3)
             row["sharesFrom"] = (row.get("sharesFrom") or "") + f" ÷ {k:g} (ADR)"
-            soft.append(f"Acciones pasadas a equivalentes ADR (1 ADR = {k:g} acciones), control con la capitalización de Yahoo.")
+            soft.append(f"Acciones pasadas a equivalentes ADR (1 ADR = {k:g} acciones), control con Yahoo.")
             log("ADR", t, "k", k)
             return
-    soft.append(f"Capitalización {ratio:.1f} veces la de Yahoo: revisá acciones o moneda.")
+    if ratio > 1.6 or ratio < 0.5:
+        soft.append(f"Acciones {ratio:.1f} veces las de Yahoo: revisá acciones o moneda.".replace(".", ",", 1))
     log("ADR ?", t, round(ratio, 2))
 
 
