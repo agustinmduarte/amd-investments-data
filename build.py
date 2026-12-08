@@ -684,14 +684,14 @@ def yf_extras(t, cache):
     except Exception as e:
         log("ctx", t, e)
     ci = cache.get(t)
-    if not ci or "shares" not in ci or "fcur" not in ci or ci.get("date", "") < (dt.date.today() - dt.timedelta(days=7)).isoformat():
+    if not ci or "shares" not in ci or "mcap" not in ci or ci.get("date", "") < (dt.date.today() - dt.timedelta(days=7)).isoformat():
         try:
             i = tk.info or {}
             ci = {"date": TODAY, "name": i.get("longName") or i.get("shortName"), "sector": i.get("sector"),
                   "industry": i.get("industry"), "summary": (i.get("longBusinessSummary") or "")[:700],
                   "quoteType": i.get("quoteType"), "country": i.get("country"),
                   "shares": i.get("sharesOutstanding") or i.get("impliedSharesOutstanding"),
-                  "fcur": i.get("financialCurrency")}
+                  "fcur": i.get("financialCurrency"), "mcap": i.get("marketCap"), "qcur": i.get("currency")}
             cache[t] = ci
         except Exception as e:
             log("info", t, e)
@@ -702,6 +702,32 @@ def yf_extras(t, cache):
 FIN_IND = ("bank", "insurance -", "insurance—", "credit services", "mortgage finance", "capital markets", "financial conglomerates")
 FIN_EXCLUDE = {"V", "MA", "PYPL", "RIOT", "HUT", "IREN", "BMNR", "COIN", "HOOD"}
 FIN_G = 0.05
+
+
+ADR_K = (2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 100, 0.5, 0.25, 0.2, 0.1)
+
+
+def adr_fix(row, p, info, soft):
+    """Control de capitalización contra Yahoo: si nuestras acciones × precio dan k veces la capitalización
+    (k = ratio típico de ADR, p. ej. HSBC 1 ADR = 5 acciones), pasa las acciones a equivalentes ADR."""
+    t = row["t"]
+    if t.endswith(".BA") or not row.get("shares") or not p.get("px") or (info.get("qcur") or "USD") != "USD":
+        return
+    ym = info.get("mcap")
+    if not ym or ym <= 0:
+        return
+    ratio = row["shares"] * 1e6 * p["px"] / ym
+    if 0.85 <= ratio <= 1.18:
+        return
+    for k in ADR_K:
+        if abs(ratio / k - 1) <= 0.08:
+            row["shares"] = round(row["shares"] / k, 3)
+            row["sharesFrom"] = (row.get("sharesFrom") or "") + f" ÷ {k:g} (ADR)"
+            soft.append(f"Acciones pasadas a equivalentes ADR (1 ADR = {k:g} acciones), control con la capitalización de Yahoo.")
+            log("ADR", t, "k", k)
+            return
+    soft.append(f"Capitalización {ratio:.1f} veces la de Yahoo: revisá acciones o moneda.")
+    log("ADR ?", t, round(ratio, 2))
 
 
 def is_fin_balance(row):
@@ -1293,6 +1319,7 @@ def full():
         if row.get("src") == "Yahoo":
             soft.append("Balances de Yahoo Finance (no de la SEC).")
         # chequeo de cordura: capitalización implícita
+        adr_fix(row, p, info, soft)
         if row.get("shares") and p.get("px") and row.get("ocf"):
             mcap = row["shares"] * p["px"]
             row["mcap"] = round(mcap, 1)
