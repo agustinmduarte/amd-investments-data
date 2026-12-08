@@ -684,14 +684,15 @@ def yf_extras(t, cache):
     except Exception as e:
         log("ctx", t, e)
     ci = cache.get(t)
-    if not ci or "shares" not in ci or "mcap" not in ci or ci.get("date", "") < (dt.date.today() - dt.timedelta(days=7)).isoformat():
+    if not ci or "shares" not in ci or "lfy" not in ci or ci.get("date", "") < (dt.date.today() - dt.timedelta(days=7)).isoformat():
         try:
             i = tk.info or {}
             ci = {"date": TODAY, "name": i.get("longName") or i.get("shortName"), "sector": i.get("sector"),
                   "industry": i.get("industry"), "summary": (i.get("longBusinessSummary") or "")[:700],
                   "quoteType": i.get("quoteType"), "country": i.get("country"),
                   "shares": i.get("sharesOutstanding") or i.get("impliedSharesOutstanding"),
-                  "fcur": i.get("financialCurrency"), "mcap": i.get("marketCap"), "qcur": i.get("currency")}
+                  "fcur": i.get("financialCurrency"), "mcap": i.get("marketCap"), "qcur": i.get("currency"),
+                  "lfy": i.get("lastFiscalYearEnd")}
             cache[t] = ci
         except Exception as e:
             log("info", t, e)
@@ -702,6 +703,29 @@ def yf_extras(t, cache):
 FIN_IND = ("bank", "insurance -", "insurance—", "credit services", "mortgage finance", "capital markets", "financial conglomerates")
 FIN_EXCLUDE = {"V", "MA", "PYPL", "RIOT", "HUT", "IREN", "BMNR", "COIN", "HOOD"}
 FIN_G = 0.05
+
+
+def anchor_est(est, pe, lfy):
+    """Alinea el consenso con el período del dinero del dueño (12 meses a 'pe'):
+    la ganancia por acción de partida se interpola entre el último año cerrado (yearAgoEps) y el año en curso,
+    y el crecimiento se mide hasta el cierre del año siguiente (+1y) en los años que realmente faltan."""
+    try:
+        base, cur = est.get("base"), (est.get("cur") or {}).get("avg")
+        if not (base and base > 0 and cur and cur > 0 and pe and lfy):
+            return
+        L = dt.datetime.utcfromtimestamp(int(lfy)).date()
+        P = dt.date.fromisoformat(pe[:10])
+        f = min(1.0, max(0.0, (P - L).days / 365.25))
+        end1 = L.replace(year=L.year + 2)
+        yrs = (end1 - P).days / 365.25
+        if yrs < 0.5:
+            return
+        est["base0"] = base
+        est["base"] = round(base * (cur / base) ** f, 4)
+        est["yrs"] = round(yrs, 3)
+        est["anchor"] = pe[:10]
+    except Exception as ex:
+        log("anchor", ex)
 
 
 ADR_K = (2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 100, 0.5, 0.25, 0.2, 0.1)
@@ -1315,9 +1339,14 @@ def full():
         if row.get("currency") == "ARS":
             soft.append("Consenso de analistas omitido: mezcla pesos y dólares; se usa el crecimiento histórico dolarizado.")
         elif ext.get("est"):
-            row["est"] = ext["est"]
+            row["est"] = dict(ext["est"])
         elif t in prev and prev[t].get("est"):
-            row["est"] = prev[t]["est"]
+            row["est"] = dict(prev[t]["est"])
+            row["est"].pop("yrs", None)
+            if "base0" in row["est"]:
+                row["est"]["base"] = row["est"].pop("base0")
+        if row.get("est"):
+            anchor_est(row["est"], row.get("pe"), info.get("lfy"))
         if is_fin_balance(row) and row.get("kind") != "ETF":
             fm = fin_method(row, fund_fin)
             if fm:
