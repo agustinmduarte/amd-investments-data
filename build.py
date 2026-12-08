@@ -269,7 +269,10 @@ def ttm_by_names(f, names, cur, L=None):
             if "start" not in e:
                 continue
             k = (e["start"], e["end"])
-            if k not in pool or e.get("filed", "") > pool[k].get("filed", ""):
+            old = pool.get(k)
+            if old is not None and (e.get("val") or 0) == 0 and (old.get("val") or 0) != 0:
+                continue  # un concepto secundario en 0 no pisa al dato real
+            if old is None or ((old.get("val") or 0) == 0 and (e.get("val") or 0) != 0) or e.get("filed", "") > old.get("filed", ""):
                 pool[k] = e
     if not pool:
         return None
@@ -711,10 +714,16 @@ def anchor_est(est, pe, lfy):
     y el crecimiento se mide hasta el cierre del año siguiente (+1y) en los años que realmente faltan."""
     try:
         base, cur = est.get("base"), (est.get("cur") or {}).get("avg")
-        if not (base and base > 0 and cur and cur > 0 and pe and lfy):
+        if not (base and base > 0 and cur and cur > 0 and pe):
             return
-        L = dt.datetime.utcfromtimestamp(int(lfy)).date()
         P = dt.date.fromisoformat(pe[:10])
+        if lfy:
+            L = dt.datetime.utcfromtimestamp(int(lfy)).date()
+        elif P.month in (3, 6, 9):
+            L = dt.date(P.year - 1, 12, 31)  # sin dato de Yahoo: año calendario
+            est["anchorGuess"] = True
+        else:
+            return
         f = min(1.0, max(0.0, (P - L).days / 365.25))
         end1 = L.replace(year=L.year + 2)
         yrs = (end1 - P).days / 365.25
