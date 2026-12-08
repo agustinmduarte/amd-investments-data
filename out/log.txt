@@ -1,6 +1,4 @@
-2026-12-08T12:08:55+00:00
-ctx cal Too Many Requests. Rate limited. Try after a while.
-info WMT Too Many Requests. Rate limited. Try after a while.
+2026-12-08T12:52:17+00:00
 est WRB Too Many Requests. Rate limited. Try after a while.
 ctx surprises Too Many Requests. Rate limited. Try after a while.
 ctx revEst Too Many Requests. Rate limited. Try after a while.
@@ -169,6 +167,7 @@ ctx growth Too Many Requests. Rate limited. Try after a while.
 ctx recs Too Many Requests. Rate limited. Try after a while.
 ctx cal Too Many Requests. Rate limited. Try after a while.
 info XP Too Many Requests. Rate limited. Try after a while.
+ADR ? XP 1.36
 est XPEV Too Many Requests. Rate limited. Try after a while.
 ctx surprises Too Many Requests. Rate limited. Try after a while.
 ctx revEst Too Many Requests. Rate limited. Try after a while.
@@ -177,6 +176,7 @@ ctx growth Too Many Requests. Rate limited. Try after a while.
 ctx recs Too Many Requests. Rate limited. Try after a while.
 ctx cal Too Many Requests. Rate limited. Try after a while.
 info XPEV Too Many Requests. Rate limited. Try after a while.
+ADR ? XPEV 2.43
 800/812 XPEV
 est XRX Too Many Requests. Rate limited. Try after a while.
 ctx surprises Too Many Requests. Rate limited. Try after a while.
