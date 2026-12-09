@@ -533,7 +533,7 @@ def oe_cagr(H):
     o = _cagr(H, "oe")
     if o:
         out["oeCagr"], out["years"] = o
-    r = _cagr(H, "rev") or _cagr(H, "rev", 1)
+    r = _cagr(H, "rev") or _cagr(H, "rev", 2)
     if r:
         out["revCagr"], out["revYears"] = r
     return out or None
@@ -730,7 +730,8 @@ def anchor_est(est, pe, lfy):
         if yrs < 0.5:
             return
         est["base0"] = base
-        est["base"] = round(base * (cur / base) ** f, 4)
+        # si el año en curso cae (cargo extraordinario), se parte de la ganancia del último año cerrado
+        est["base"] = round(max(base, base * (cur / base) ** f), 4)
         est["yrs"] = round(yrs, 3)
         est["anchor"] = pe[:10]
     except Exception as ex:
@@ -745,7 +746,18 @@ def adr_fix(row, p, info, soft):
     si las nuestras son k veces las de Yahoo (k = ratio típico de ADR, p. ej. HSBC 1 ADR = 5 acciones),
     las pasa a equivalentes ADR. BRK-B: acciones equivalentes B = capitalización / precio."""
     t = row["t"]
-    if t.endswith(".BA") or not row.get("shares") or not p.get("px") or (info.get("qcur") or "USD") != "USD":
+    if not row.get("shares") or not p.get("px"):
+        return
+    qc = info.get("qcur") or "USD"
+    if t.endswith(".BA") and qc == "ARS" and info.get("mcap") and CUR_CCL.get("v"):
+        ym = info["mcap"] / CUR_CCL["v"]  # capitalización en pesos pasada a dólares (los precios .BA ya están en dólares CCL)
+        ratio = row["shares"] * 1e6 * p["px"] / ym
+        if ratio > 1.6 or ratio < 0.6:
+            row["shares"], row["sharesFrom"] = round(ym / p["px"] / 1e6, 3), "capitalización de Yahoo / precio"
+            soft.append(f"Acciones corregidas con la capitalización de Yahoo (antes {ratio:.1f} veces).".replace(".", ",", 1))
+            log("acciones .BA", t, round(ratio, 2))
+        return
+    if t.endswith(".BA") or qc != "USD":
         return
     ym, ys = info.get("mcap"), info.get("shares")
     if t == "BRK-B" and ym:
@@ -766,6 +778,11 @@ def adr_fix(row, p, info, soft):
             soft.append(f"Acciones pasadas a equivalentes ADR (1 ADR = {k:g} acciones), control con Yahoo.")
             log("ADR", t, "k", k)
             return
+    if (ratio > 1.6 or ratio < 0.6) and ym and ym > 0:
+        row["shares"], row["sharesFrom"] = round(ym / p["px"] / 1e6, 3), "capitalización de Yahoo / precio"
+        soft.append(f"Acciones corregidas con la capitalización de Yahoo (antes {ratio:.1f} veces; posible desdoblamiento).".replace(".", ",", 1))
+        log("acciones", t, round(ratio, 2))
+        return
     if ratio > 1.6 or ratio < 0.5:
         soft.append(f"Acciones {ratio:.1f} veces las de Yahoo: revisá acciones o moneda.".replace(".", ",", 1))
     log("ADR ?", t, round(ratio, 2))
