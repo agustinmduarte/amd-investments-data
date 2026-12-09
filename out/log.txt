@@ -1,4 +1,4 @@
-2026-12-09T04:03:45+00:00
+2026-12-09T04:43:20+00:00
 CCL histórico: 5089 días 2013-01-02 a 2026-12-08
 IPC EE. UU.: 957 meses ('2026-10', 337.476)
 S&P 500: 503 Nasdaq 100: 0
@@ -9,7 +9,7 @@ CVM ITR 2025 ok
 CVM DFP 2025 ok
 CVM DFP 2024 ok
 CVM empresas con datos: 13
-Precios Yahoo: 808 de 815
+Precios Yahoo: 809 de 815
 CCL implícito 1746.59 con 396 CEDEARs; referencia 1749.1
 Descargando companyfacts de la SEC…
 ZIP: ok
