@@ -220,6 +220,9 @@ td.l,th.l{text-align:left}
 .stats span{display:block;font-size:12px;color:var(--mute)}
 .stats b{font-size:16px;font-weight:600;white-space:nowrap}
 .an{margin:0;padding:0 0 0 18px}.an li{margin:0 0 9px;color:var(--ink2)}.an li b{color:var(--ink)}
+.ntag{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);white-space:nowrap;cursor:help}
+.notebox{border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.notebox a{color:var(--acc)}
 .warnbox{border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 9%,transparent);border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:12px}
 .ticket{position:sticky;top:76px}
 .ticket .vd{display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
@@ -541,6 +544,8 @@ function autoG(c){const e=c&&c.est,gt=S.cfg.gTerm,o={};const path=c2=>{const p=[
  if(o.avg)return{m:o.avg.g-.02,n:o.avg.g,b:o.avg.g+.02,src:'consenso-prom',d:o};
  const h=c&&c.hist;if(h&&Number.isFinite(h.oeCagr))return{m:h.oeCagr-.02,n:h.oeCagr,b:h.oeCagr+.02,src:'historia',y:h.years};
  if(h&&Number.isFinite(h.revCagr))return{m:h.revCagr-.02,n:h.revCagr,b:h.revCagr+.02,src:'ingresos',y:h.revYears};
+ if(c&&c.method==='banco'){const g=1.05/(1+INF())-1;return{m:g-.02,n:g,b:g+.02,src:'banco'};}
+ if(c&&Number.isFinite(c.ocf))return{m:-.02,n:0,b:.02,src:'supuesto'};
  return{m:null,n:null,b:null,src:'sin datos'};}
 function eff(t){const c=S.by[t]||{},o=S.ov[t]||{},a=autoG(c),f=k=>Number.isFinite(o[k])?o[k]:c[k];
  return{c,o,a,ocf:f('ocf'),capex:f('capex'),sbc:f('sbc')??0,debt:f('debt')??0,cash:f('cash')??0,shares:f('shares'),gm:Number.isFinite(o.gm)?o.gm:a.m,gn:Number.isFinite(o.gn)?o.gn:a.n,gb:Number.isFinite(o.gb)?o.gb:a.b,p5:o.p5||''};}
@@ -621,7 +626,8 @@ const starSvg='<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>';
 const vcl=k=>x=>x[k]==null||x.p==null?'':x[k]>=x.p?'up':'down';
 const sgn=k=>x=>x[k]==null?'':x[k]>=0?'up':'down';
 const tkLink=x=>`<a href="#/accion/${encodeURIComponent(x.t)}">${esc(x.disp||DT(x.t))}</a>`;
-const vtTag=x=>`<span class="tag t-${x.cls}" title="${esc(x.vt)}">${esc(VSHORT[x.cls])}</span>${((x.r||S.by[x.t]||{}).method)==='banco'?' <span class="u" title="Método financiero: ganancia neta menos retención para crecer 5 %">FIN</span>':''}${x.hi?' <span class="flag" title="Supone más de 25 % anual o vale más de 3 veces el precio">Muy alta</span>':''}${x.st==='revisar'?' <span class="flag" title="Datos a revisar">Revisar</span>':''}`;
+const NOTA=t=>(S.notas||{})[t];
+const vtTag=x=>`<span class="tag t-${x.cls}" title="${esc(x.vt)}">${esc(VSHORT[x.cls])}</span>${NOTA(x.t)?` <span class="ntag" title="${esc(NOTA(x.t).texto||'')}">${esc(NOTA(x.t).tag||'Nota')}</span>`:''}${((x.r||S.by[x.t]||{}).method)==='banco'?' <span class="u" title="Método financiero: ganancia neta menos retención para crecer 5 %">FIN</span>':''}${x.hi?' <span class="flag" title="Supone más de 25 % anual o vale más de 3 veces el precio">Muy alta</span>':''}${x.st==='revisar'?' <span class="flag" title="Datos a revisar">Revisar</span>':''}`;
 const COLS_VAL=[
  {k:'vM',lb:'Malo',title:'Valor malo US$',t:'num',v:x=>x.vM,cls:vcl('vM'),h:x=>F(x.vM,2)},
  {k:'vN',lb:'Normal',title:'Valor normal US$',t:'num',v:x=>x.vN,cls:vcl('vN'),h:x=>F(x.vN,2)},
@@ -816,7 +822,7 @@ function renderStock(){const t=S.sel;if(!t)return;const r=S.by[t]||{t},c=calc(t)
  requestAnimationFrame(()=>drawGauge(c));renderTicket(t,c);drawChart(CX.t!==t||CX.stale);CX.stale=false;
  // resumen
  $('#aS').innerHTML=[['Dinero del dueño',isFinite(c.oe)?'US$ '+F(c.oe)+' M':'—'],['Rendimiento del dueño',P(c.oey)],['Capitalización',c.mc?'US$ '+F(c.mc)+' M':'—'],r.method==='banco'?['ROE · método financiero',r.fin&&r.fin.roe!=null?P(r.fin.roe):'—']:['Deuda neta',isFinite(c.nd)?'US$ '+F(c.nd)+' M':'—'],['Acciones diluidas',F(e.shares,1)+' M'],['Analistas',e.c.est&&e.c.est.n?F(e.c.est.n):'—'],['Máx. 52 sem.',px.hi52>0?'US$ '+F(Math.max(px.hi52,c.p||0),2)+` <span class="small ${UD(d52(t))}">${P(d52(t),1)}</span>`:'—'],['Datos al',esc(per(r))||'—']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
- $('#aW').innerHTML=c.hi?`<div class="warnbox"><b>Valoración muy alta:</b> supone ${P(e.gn)} anual por 10 años${c.p&&c.v[0][1]?` (vale ${F(c.v[0][1]/c.p,1)} veces el precio)`:''}.</div>`:'';
+ const nt=NOTA(t);$('#aW').innerHTML=(nt?`<div class="notebox"><b>${esc(nt.tag||'Nota')}:</b> ${esc(nt.texto||'')}${nt.url?` <a href="${esc(nt.url)}" target="_blank" rel="noopener">Fuente</a>`:''}</div>`:'')+(e.a&&e.a.src==='supuesto'&&!Number.isFinite((S.ov[t]||{}).gn)?'<div class="notebox"><b>Crecimiento supuesto:</b> no hay consenso de analistas ni historia suficiente; se usa 0 % real ± 2 puntos. Escribí tu estimación en la calculadora.</div>':'')+(c.hi?`<div class="warnbox"><b>Valoración muy alta:</b> supone ${P(e.gn)} anual por 10 años${c.p&&c.v[0][1]?` (vale ${F(c.v[0][1]/c.p,1)} veces el precio)`:''}.</div>`:'');
  $('#aAn').innerHTML=analysis(t,c).map(x=>`<li>${x}</li>`).join('');
  $('#aRes tbody').innerHTML=[[`Mínima (${P(S.cfg.reqMin,0)})`,0],[`Ideal (${P(S.cfg.reqIdeal,0)})`,1]].map(([l,i])=>`<tr><td class="l">${l}</td>${c.v[i].map(x=>`<td class="${x==null||c.p==null?'':x>=c.p?'up':'down'}">${F(x,2)}</td>`).join('')}</tr>`).join('')+`<tr><td class="l mute">Crecimiento anual supuesto</td><td>${P(e.gm)}</td><td>${P(e.gn)}</td><td>${P(e.gb)}</td></tr>`;
  const d=S.det&&S.det[t];$('#aSum').textContent=(d&&d.summary)||(S.det?'Sin descripción.':'Cargando…');
@@ -836,7 +842,7 @@ function buildCalc(t){S.calcFor=t;const e=eff(t),o=e.o;const inp=(k,v,dec)=>`<in
  const fin=e.c.method==='banco';$('#cIn1').innerHTML=(fin?[['ocf','Ganancia neta 12 m','Método financiero'],['capex','Retención para crecer 5 %',e.c.fin&&e.c.fin.roe!=null?`ROE ${P(e.c.fin.roe)} · retiene ${P(e.c.fin.ret,0)}`:'5 % / ROE'],['sbc','Pago en acciones','Ya incluido en la ganancia'],['debt','Deuda','0: es su materia prima'],['cash','Caja','0: es su materia prima'],['shares','Acciones diluidas','millones']]:[['ocf','Caja que entra por el negocio','Flujo de caja operativo'],['capex','Inversión en máquinas, edificios y equipos','Capex'],['sbc','Pago a empleados en acciones','SBC'],['debt','Deuda','Todas las líneas'],['cash','Caja y valores a corto plazo',''],['shares','Acciones diluidas','millones']]).map(([k,l,s])=>`<tr><td>${l}${s?`<div class="small mute">${s}</div>`:''}</td><td>${inp(k,e[k],k==='shares'?3:1)}</td></tr>`).join('')+`<tr class="tot"><td>Dinero del dueño</td><td id="cOE"></td></tr><tr><td>Deuda neta</td><td id="cND"></td></tr>`;
  $('#cIn2').innerHTML=[['gm','Malo'],['gn','Normal'],['gb','Bueno']].map(([k,l])=>`<div class="sl"><label for="r-${k}">${l}</label><input type="range" id="r-${k}" data-g="${k}" min="-10" max="40" step="0.1" value="${e[k]!=null?Math.max(-10,Math.min(40,e[k]*100)):0}"><span style="display:flex;align-items:center;gap:4px"><input type="text" class="${Number.isFinite(o[k])?'ovr':''}" data-k="${k}" data-pc="1" inputmode="decimal" value="${esc(pctTxt(e[k]))}" aria-label="Crecimiento ${l}">%</span></div>`).join('')+`<p class="small mute" style="margin:6px 0 0">Después del año 10, ${P(S.cfg.gTerm)} para siempre.</p>`;
  for(const b of $$('#cP5 button'))b.setAttribute('aria-pressed',String(e.p5===b.dataset.v));$('#cTh').value=o.thesis||'';
- const a=e.a,es=e.c.est;$('#cG').innerHTML=a.src==='consenso'?`Consenso de ${F(es.n)} analistas: ${P(a.d.low.c2)} / ${P(a.d.avg.c2)} / ${P(a.d.high.c2)} anual real${INF()?' (sin la inflación de EE. UU. de '+P(INF())+')':''}${es&&es.yrs?' desde el período de los datos ('+F(es.yrs,1)+' años hasta el cierre del año próximo)':' por 2 años'}, luego baja hasta ${P(S.cfg.gTerm)}.`:a.src==='consenso-prom'?`Promedio de ${F(es.n)} analistas ± 2 puntos.`:a.src==='historia'?`Sin consenso: historia de ${a.y} años en dólares de hoy (sin inflación) ± 2 puntos.`:a.src==='ingresos'?`Sin consenso: ingresos de ${a.y} años en dólares de hoy (sin inflación) ± 2 puntos.`:'Sin datos: escribilo a mano.';}
+ const a=e.a,es=e.c.est;$('#cG').innerHTML=a.src==='consenso'?`Consenso de ${F(es.n)} analistas: ${P(a.d.low.c2)} / ${P(a.d.avg.c2)} / ${P(a.d.high.c2)} anual real${INF()?' (sin la inflación de EE. UU. de '+P(INF())+')':''}${es&&es.yrs?' desde el período de los datos ('+F(es.yrs,1)+' años hasta el cierre del año próximo)':' por 2 años'}, luego baja hasta ${P(S.cfg.gTerm)}.`:a.src==='consenso-prom'?`Promedio de ${F(es.n)} analistas ± 2 puntos.`:a.src==='banco'?`Sin consenso: método financiero, el patrimonio crece al 5 % (real ${P(a.n)}) ± 2 puntos.`:a.src==='supuesto'?'Sin consenso ni historia: se supone que crece igual que la inflación (0 % real) ± 2 puntos. Escribí tu estimación si tenés una mejor.':a.src==='historia'?`Sin consenso: historia de ${a.y} años en dólares de hoy (sin inflación) ± 2 puntos.`:a.src==='ingresos'?`Sin consenso: ingresos de ${a.y} años en dólares de hoy (sin inflación) ± 2 puntos.`:'Sin datos: escribilo a mano.';}
 function renderCalcOut(t){const c=calc(t),R=[S.cfg.reqMin,S.cfg.reqIdeal];if(!$('#cOE'))return;
  $('#cOE').textContent=F(c.oe);$('#cOE').className=c.oe<0?'down':'';$('#cND').textContent=F(c.nd);
  $('#cOut').innerHTML=R.map((r,i)=>`<tr><td class="l">${P(r,0)}</td>${c.v[i].map(x=>`<td class="${x==null||c.p==null?'':x>=c.p?'up':'down'}" style="font-weight:${i===S.ri?600:400}">${F(x,2)}</td>`).join('')}</tr>`).join('');
@@ -848,7 +854,7 @@ async function genAI(){if(!sample||aiBusy)return;const t=S.sel,r=S.by[t]||{},c=c
  const px=S.px[t]||{},ctx=d.ctx||{};
  const facts={ticker:t,empresa:r.name,sector:r.sector,industria:r.industry,pais:(d.country||null),fecha_hoy:new Date().toISOString().slice(0,10),
   precio_usd:c.p,variacion_dia:px.chg,max_52s:px.hi52||null,min_52s:px.lo52||null,distancia_max_52s:d52(t),
-  datos_del_metodo:{metodo:r.method==='banco'?'financiero: ganancia neta 12 m menos la retención necesaria para crecer 5 % según el ROE; deuda y caja en 0':'dinero del dueño = caja operativa − capex − pago en acciones',roe:r.fin&&r.fin.roe,periodo:per(r),fuente:r.src,moneda_original:r.currency||r.vcur||'USD',caja_operativa_12m_M:e.ocf,capex_12m_M:e.capex,pago_en_acciones_12m_M:e.sbc,dinero_del_dueno_M:c.oe,deuda_neta_M:c.nd,acciones_diluidas_M:e.shares,capitalizacion_M:c.mc,rendimiento_del_dueno:c.oey},
+  nota_de_la_usuaria:NOTA(t)?NOTA(t).tag+': '+NOTA(t).texto:null,datos_del_metodo:{metodo:r.method==='banco'?'financiero: ganancia neta 12 m menos la retención necesaria para crecer 5 % según el ROE; deuda y caja en 0':'dinero del dueño = caja operativa − capex − pago en acciones',roe:r.fin&&r.fin.roe,periodo:per(r),fuente:r.src,moneda_original:r.currency||r.vcur||'USD',caja_operativa_12m_M:e.ocf,capex_12m_M:e.capex,pago_en_acciones_12m_M:e.sbc,dinero_del_dueno_M:c.oe,deuda_neta_M:c.nd,acciones_diluidas_M:e.shares,capitalizacion_M:c.mc,rendimiento_del_dueno:c.oey},
   escenarios:{crecimiento_malo:e.gm,crecimiento_normal:e.gn,crecimiento_bueno:e.gb,origen:e.a.src,estimacion_eps:e.c.est||null},
   valor_por_accion:{[`pidiendo_${S.cfg.reqMin}`]:c.v[0],[`pidiendo_${S.cfg.reqIdeal}`]:c.v[1]},crecimiento_que_descuenta_el_precio:impliedG(c.oe,S.cfg.reqMin,c.nd,e.shares,c.p),
   veredicto:c.vt,alerta_valoracion_muy_alta:c.hi,historia_anual_M:d.hist,
@@ -1055,6 +1061,7 @@ const tm=setTimeout(()=>toast('Tus datos no cargan.',1),12000);
  db.doc('config/main').onSnapshot(s=>{if(s.exists)S.cfg={...S.cfg,...s.data()};done('cfg',s);},err);
  const coll=(n,k)=>db.collection(n).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S[k]=o;done(k,s);},err);
  coll('overrides','ov');coll('watch','wa');coll('analysis','an');
+ db.collection('notas').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S.notas=o;sched();},()=>{});
  db.collection('ai').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S.ai=o;mergeAI();sched();},()=>{});
  db.collection('ops').onSnapshot(s=>{S.ops=s.docs.map(d=>({...d.data(),id:d.id}));done('ops',s);},err);})();
 (async()=>{dls=await claude.use('downloads');})();
