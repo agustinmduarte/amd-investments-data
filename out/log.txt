@@ -1,4 +1,363 @@
-2026-12-09T14:20:50+00:00
+2026-12-09T15:40:58+00:00
 CCL histórico: 5090 días 2013-01-02 a 2026-12-09
-Precios Yahoo: 809 de 809
-CCL implícito 1749.53 con 394 CEDEARs; referencia 1748.6
+IPC EE. UU.: 957 meses ('2026-10', 337.476)
+S&P 500: 503 Nasdaq 100: 0
+CEDEARs: 404
+Acciones argentinas: 71
+CVM ITR 2026 ok
+CVM ITR 2025 ok
+CVM DFP 2025 ok
+CVM DFP 2024 ok
+CVM empresas con datos: 13
+Precios Yahoo: 810 de 817
+CCL implícito 1750.75 con 398 CEDEARs; referencia 1750.1
+Descargando companyfacts de la SEC…
+ZIP: ok
+0/817 A
+CVM ABEV 12 meses a 2026-09-30 28802 M BRL
+ADR ? AGRO 0.71
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2016-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2016-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2016-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2016-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2017-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2017-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2017-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2017-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2018-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2018-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2018-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2018-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2019-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2019-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2019-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2019-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=CLP&to=USD
+ADR AKO-B k 0.5
+ADR AMX k 20
+acciones ANT 0.58
+50/817 AON
+TTM incoherente ARES -514876000.0 3266959000.0
+ADR ? ARES 0.67
+ADR ? ASTS 0.75
+acciones .BA AUSO.BA 0.35
+ADR ? BABA 0.75
+TTM incoherente BAC 59200000000.0 12613000000.0
+ADR BCS k 4
+TTM incoherente BHIP.BA 5695307000.0 166481867000.0
+acciones .BA BHIP.BA 0.5
+ADR BHP k 2
+ADR BIDU k 0.1
+100/817 BIIB
+TTM incoherente BMA 436670103000.0 2633788066000.0
+TTM incoherente BSBR 55521526000.0 4992175000.0
+CVM BSBR 12 meses a 2026-09-30 55522 M BRL
+ADR ? BX 0.65
+TTM incoherente BYMA.BA 35636387000.0 247028836000.0
+TTM incoherente C 4380000000.0 -67632000000.0
+acciones .BA CGPA2.BA 0.4
+ADR ? CHTR 0.65
+150/817 CI
+TTM incoherente COME.BA 2078106000.0 25320747000.0
+ADR ? CVNA 0.67
+ADR CX k 10
+200/817 DD
+ADR DEO k 4
+acciones .BA DGCU2.BA 0.49
+ADR E k 2
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2015-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2015-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2015-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2015-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2016-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2016-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2016-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2016-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2017-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2017-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2017-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2017-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2018-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2018-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2018-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2018-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2019-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2019-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2019-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2019-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=COP&to=USD
+ADR EC k 20
+TTM incoherente EDSH.BA 3966000000.0 44947000000.0
+ADR ELPC k 4
+250/817 EQT
+ADR ? ETSY 1.36
+acciones .BA GBAN.BA 0.49
+300/817 GBAN.BA
+CVM GGB 12 meses a 2026-09-30 8888 M BRL
+acciones GGB 0.36
+TTM incoherente GPRK 229572000.0 14705000.0
+ADR GPRK k 0.5
+TTM incoherente GRIM.BA 11507596492.0 -2441548525.0
+ADR GSK k 2
+TTM incoherente HARG.BA 50739000000.0 6561000000.0
+acciones .BA HAVA.BA 0.27
+ADR ? HDB 1.49
+Yahoo incoherente con la SEC HMC 8931803448.0 1955227260.0
+350/817 HON
+ADR HSBC k 5
+ADR IBKR k 0.25
+400/817 IT
+Yahoo incoherente con la SEC ITUB 14340788100.0 1142986610.0
+CVM ITUB 12 meses a 2026-09-30 74610 M BRL
+ADR ITUB k 0.5
+ADR JD k 2
+ADR JMIA k 2
+ADR JOYY k 20
+TTM incoherente KB 17781622000000.0 4226378000000.0
+ADR KEP k 0.5
+TTM incoherente KKR 2242879000.0 477760000.0
+ADR KMB k 0.5
+450/817 LNT
+TTM incoherente LONG.BA -699320749.0 -6208765717.0
+ADR LYG k 4
+acciones .BA METR.BA 0.49
+ADR MFG k 0.2
+TTM incoherente MORI.BA -5311701000.0 -69620000.0
+500/817 MTD
+TTM incoherente MUX 31566000.0 6865000.0
+TTM incoherente NBIS 5065400000.0 384800000.0
+ADR NTES k 5
+TTM incoherente NU -218531000.0 3500464000.0
+acciones .BA OEST.BA 0.49
+550/817 P
+Yahoo incoherente con la SEC PBR 7843578824.598444 35540000000.0
+CVM PBR 12 meses a 2026-09-30 222489 M BRL
+ADR PDD k 4
+ADR PKX k 0.25
+acciones .BA RAGH.BA 0.07
+600/817 RDDT
+TTM incoherente RICH.BA 13866297204.0 1866133687.0
+CVM SBS 12 meses a 2026-09-30 7162 M BRL
+ADR SBS k 0.2
+ADR SHEL k 2
+Yahoo incoherente con la SEC SID -267169016.85 1398700153.45
+CVM SID 12 meses a 2026-09-30 -1390 M BRL
+ADR SKYD k 0.25
+650/817 SN
+acciones SNDK 0.14
+ADR ? SPCX 0.61
+TTM incoherente STNE 3091656000.0 676566000.0
+Yahoo incoherente con la SEC STNE 123513888.96 -585541255.58
+CVM SUZ 12 meses a 2026-09-30 16754 M BRL
+ADR ? SWKS 0.64
+ADR TC k 25
+TTM incoherente TD 7553000000.0 -69646000000.0
+acciones TEM 0.0
+acciones .BA TGNO4.BA 0.2
+ADR TIMB k 5
+700/817 TIMB
+acciones TKO 0.39
+ADR TM k 10
+acciones .BA TRAN.BA 0.49
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2020-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2021-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2022-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2023-12-31?from=TWD&to=USD
+ADR TSM k 5
+Yahoo incoherente con la SEC VALE 1827724890.0 25679000000.0
+CVM VALE 12 meses a 2026-09-30 49852 M BRL
+ADR VIV k 2
+ADR VMRK k 0.5
+ADR VOD k 10
+ADR WAT k 0.5
+800/817 XLV
+TTM incoherente XP -748676000.0 12044826000.0
+ADR XPEV k 2
+Yahoo incoherente con la SEC YPF 5464325.460615803 4959000000.0
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=TWD&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=CLP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=COP&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-06-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2026-03-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-12-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-06-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2025-03-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2024-12-31?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=PEN&to=USD
+HTTP 404 https://api.frankfurter.app/2024-09-30?from=PEN&to=USD
+CONTROL APPLE: OK
