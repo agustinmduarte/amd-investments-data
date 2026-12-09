@@ -520,6 +520,7 @@ def sec_company(facts, adr_ratio=1):
 
 def _cagr(H, key, min_span=3):
     pts = [(int(h["fy"]), h[key]) for h in H if isinstance(h.get(key), (int, float))]
+    pts = [x for x in pts if x[0] >= pts[-1][0] - 5] if pts else pts  # últimos 5 años: evita la etapa de arranque
     if len(pts) < 2:
         return None
     (y0, a), (y1, b) = pts[0], pts[-1]
