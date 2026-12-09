@@ -311,7 +311,25 @@ CON = {
     "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet", "Revenue",
             "RevenueFromContractWithCustomerIncludingAssessedTax"],
     "ni": ["NetIncomeLoss", "ProfitLossAttributableToOwnersOfParent", "ProfitLoss"],
+    # amortizaciones: aproximan el capex de mantenimiento (lo que cuesta reponer lo que se gasta)
+    "da": ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization",
+           "Depreciation", "AdjustmentsForDepreciationAndAmortisationExpense", "DepreciationAndAmortisationExpense",
+           "AdjustmentsForDepreciationExpense", "DepreciationExpense"],
 }
+
+
+def maint_capex(d):
+    """Capex de mantenimiento = el menor entre el capex total y las amortizaciones (lo que se repone del negocio actual).
+    Guarda el total en capexTot. El resto del capex es crecimiento y no se descuenta del dinero del dueño."""
+    cx, da = d.get("capex"), d.get("da")
+    if cx is None or da is None:
+        return False
+    da = abs(da)
+    d["capexTot"], d["da"] = cx, da
+    d["capex"] = min(cx, da)
+    if "oe" in d and d.get("ocf") is not None:
+        d["oe"] = d["ocf"] - d["capex"] - (d.get("sbc") or 0)
+    return d["capex"] < cx
 DEBT_PARTS = ["LongTermDebtNoncurrent", "LongTermDebtCurrent", "CommercialPaper", "ShortTermBorrowings"]
 DEBT_ALT = ["LongTermDebt", "LongTermDebtAndCapitalLeaseObligations", "SeniorLongTermNotes", "LongTermNotesPayable",
             "ConvertibleNotesPayable", "DebtInstrumentCarryingAmount", "NotesPayable"]
@@ -393,12 +411,13 @@ def sec_company(facts, adr_ratio=1):
     extra_cx = sorted(n for tax in ("us-gaap", "ifrs-full") for n in f.get(tax, {})
                       if re.match(r"(PaymentsToAcquire|PaymentsFor|PurchaseOf|AcquisitionOf|Purchases?Of).*(PropertyPlant|ProductiveAssets|Equipment|UtilityPlant|OilAndGas|FixedAssets)", n)
                       or n in ("PaymentsForConstructionInProcess", "PaymentsToAcquireAndDevelopRealEstate"))
-    FL = {k: flows_by_name(f, CON[k] + (extra_cx if k == "capex" else []), cur) for k in ("capex", "sbc", "rev", "ni")}
+    FL = {k: flows_by_name(f, CON[k] + (extra_cx if k == "capex" else []), cur) for k in ("capex", "sbc", "rev", "ni", "da")}
     FL["ocf"] = [("ocf", ocf)]
     res["ocf"] = ocf[fy_end][0]
     cx = value_for_end(FL["capex"], fy_end)
     res["capex"] = abs(cx) if cx is not None else None
     res["sbc"] = value_for_end(FL["sbc"], fy_end)
+    res["da"] = value_for_end(FL["da"], fy_end)
     # últimos 12 meses al último trimestre informado (10-Q)
     t_ocf = ttm_by_names(f, CON["ocf"], cur)
     if t_ocf and t_ocf[1] > fy_end:
@@ -406,10 +425,13 @@ def sec_company(facts, adr_ratio=1):
         cx_names = CON["capex"] + [n for n, _ in FL["capex"] if n not in CON["capex"]]
         t_cx = ttm_by_names(f, cx_names, cur, L)
         t_sb = ttm_by_names(f, CON["sbc"], cur, L)
+        t_da = ttm_by_names(f, CON["da"], cur, L)
+        if t_da:
+            res["da"] = t_da[0]
         res["ocf"] = t_ocf[0]
         res["capex"] = abs(t_cx[0]) if t_cx else res["capex"]
         res["sbc"] = t_sb[0] if t_sb else res["sbc"]
-        res["ttm"] = {"end": L, "ocf": t_ocf[0], "capex": res["capex"], "sbc": res["sbc"]}
+        res["ttm"] = {"end": L, "ocf": t_ocf[0], "capex": res["capex"], "sbc": res["sbc"], "da": res["da"]}
         if not t_cx:
             res.setdefault("soft", []).append("Capex anual (no se pudo calcular el de 12 meses).")
         res["fyEnd"], res["fy"] = L, "12 meses a " + L
@@ -506,13 +528,13 @@ def sec_company(facts, adr_ratio=1):
         k = value_for_end(FL["capex"], end)
         sb = value_for_end(FL["sbc"], end)
         H.append({"fy": end[:4], "end": end, "rev": value_for_end(FL["rev"], end), "ni": value_for_end(FL["ni"], end),
-                  "ocf": o, "capex": abs(k) if k is not None else None, "sbc": sb,
+                  "ocf": o, "capex": abs(k) if k is not None else None, "sbc": sb, "da": value_for_end(FL["da"], end),
                   "oe": (o - abs(k) - (sb or 0)) if k is not None else None})
     if res.get("ttm"):
         tt = res["ttm"]
         H.append({"fy": "12m", "end": tt["end"], "rev": (ttm_by_names(f, CON["rev"], cur, tt["end"]) or [None])[0],
                   "ni": (ttm_by_names(f, CON["ni"], cur, tt["end"]) or [None])[0], "ocf": tt["ocf"], "capex": tt["capex"],
-                  "sbc": tt["sbc"], "oe": tt["ocf"] - (tt["capex"] or 0) - (tt["sbc"] or 0)})
+                  "sbc": tt["sbc"], "da": tt.get("da"), "oe": tt["ocf"] - (tt["capex"] or 0) - (tt["sbc"] or 0)})
     res["hist"] = H
     res["missing"] = missing
     return res
@@ -604,6 +626,7 @@ def yf_fundamentals(t):
     cx = row(cf, ["Capital Expenditure", "Purchase Of PPE"])
     res["capex"] = abs(cx) if cx is not None else None
     res["sbc"] = row(cf, ["Stock Based Compensation"]) or 0.0
+    res["da"] = row(cf, ["Depreciation And Amortization", "Depreciation Amortization Depletion", "Depreciation"])
     td = row(bs, ["Total Debt"])
     lease = row(bs, ["Capital Lease Obligations"]) or 0.0
     res["debt"] = (td - lease) if td is not None else None
@@ -629,15 +652,16 @@ def yf_fundamentals(t):
     for i, c in enumerate(list(hcf.columns)[:5][::-1] if hcf is not None and not hcf.empty else []):
         j = list(hcf.columns).index(c)
         o, k, s = row(hcf, ["Operating Cash Flow"], j), row(hcf, ["Capital Expenditure"], j), row(hcf, ["Stock Based Compensation"], j)
+        dda = row(hcf, ["Depreciation And Amortization", "Depreciation Amortization Depletion", "Depreciation"], j)
         r = ni = None
         if hinc is not None and not hinc.empty and c in hinc.columns:
             jj = list(hinc.columns).index(c)
             r, ni = row(hinc, ["Total Revenue"], jj), row(hinc, ["Net Income Common Stockholders", "Net Income"], jj)
         H.append({"fy": str(c)[:4], "end": str(c)[:10], "rev": r, "ni": ni, "ocf": o, "capex": abs(k) if k is not None else None,
-                  "sbc": s, "oe": (o - abs(k) - (s or 0)) if o is not None and k is not None else None})
+                  "sbc": s, "da": dda, "oe": (o - abs(k) - (s or 0)) if o is not None and k is not None else None})
     if ttm and res.get("ocf") is not None:
         H.append({"fy": "12m", "end": res["fyEnd"], "rev": row(inc, ["Total Revenue"]), "ni": row(inc, ["Net Income Common Stockholders", "Net Income"]),
-                  "ocf": res["ocf"], "capex": res["capex"], "sbc": res["sbc"],
+                  "ocf": res["ocf"], "capex": res["capex"], "sbc": res["sbc"], "da": res.get("da"),
                   "oe": res["ocf"] - (res["capex"] or 0) - (res["sbc"] or 0)})
     res["hist"] = H
     res["missing"] = [k for k in ("ocf", "capex", "debt", "cash", "shares") if res.get(k) is None]
@@ -817,6 +841,8 @@ def fin_method(row, ff):
                   "cash": row.get("cash"), "ni": round(ni, 3), "eq": round(eq, 3), "eq0": round(eq0, 3) if eq0 else None,
                   "roe": round(roe, 4), "ret": round(ret, 4)}
     row.update({"ocf": round(ni, 3), "capex": round(keep, 3), "sbc": 0.0, "debt": 0.0, "cash": 0.0, "method": "banco"})
+    row.pop("capexTot", None)
+    row.pop("da", None)
     oe = ni - keep
     es = lambda v, d=0: f"{v:,.{d}f}".replace(",", "_").replace(".", ",").replace("_", ".")
     return (f"Método financiero: ganancia neta 12 m US$ {es(ni)} M, ROE {es(roe * 100, 1)} %; retiene {es(ret * 100)} % "
@@ -1423,9 +1449,16 @@ def full():
                         fund[fk] = 0.0
                         fund["soft"].append(f"No informa {lab}: se toma 0.")
                 fund["missing"] = [k for k in ("ocf", "shares") if fund.get(k) is None]
-                for key in ("ocf", "capex", "sbc", "debt", "cash"):
+                if maint_capex(fund):
+                    fund["soft"].append((f"Capex de mantenimiento = amortizaciones ({fund['da'] * r_fy / 1e6:,.0f} M US$) de un capex total de "
+                                         f"{fund['capexTot'] * r_fy / 1e6:,.0f} M US$; el resto es inversión para crecer.").replace(",", "."))
+                elif fund.get("da") is None and (fund.get("capex") or 0) > 0:
+                    fund["soft"].append("Sin dato de amortizaciones: se descuenta el capex total.")
+                for h in fund.get("hist", []):
+                    maint_capex(h)
+                for key in ("ocf", "capex", "sbc", "debt", "cash", "capexTot", "da"):
                     v = fund.get(key)
-                    rr = r_fy if key in ("ocf", "capex", "sbc") else r_bal
+                    rr = r_fy if key in ("ocf", "capex", "sbc", "capexTot", "da") else r_bal
                     row[key] = round(v * rr / 1e6, 3) if v is not None else None
                 row["shares"] = round(fund["shares"] / 1e6, 3) if fund.get("shares") else None
                 fund_fin = {k: (fund[k] * (r_fy if k == "ni" else r_bal) / 1e6 if fund.get(k) is not None else None) for k in ("ni", "eq", "eq0")}
@@ -1451,7 +1484,7 @@ def full():
         else:
             if row.get("kind") != "ETF" and t in prev:  # conserva lo último bueno
                 for key in ("ocf", "capex", "sbc", "debt", "cash", "shares", "form", "fy", "filed", "accn", "src",
-                            "currency", "hist", "cik", "fin", "method"):
+                            "currency", "hist", "cik", "fin", "method", "capexTot", "da"):
                     if key in prev[t]:
                         row[key] = prev[t][key]
                 notes.append("No se pudo actualizar hoy; se muestran los últimos datos.")
