@@ -607,7 +607,7 @@ tbody tr:last-child td{border-bottom:0}
       </div>
       <div data-p="hist" hidden><div class="panel"><div class="ph"><h2>Historia anual</h2><div class="legend"><span><i style="background:var(--s1)"></i>Dinero del dueño</span><span><i style="background:var(--s2)"></i>Ingresos</span></div></div><div class="pb"><div class="fig" id="hFig" style="height:280px"><svg role="img" aria-label="Ingresos y dinero del dueño por año"></svg></div><div class="tw" style="max-height:none;min-height:0;margin-top:14px"><table id="hT"></table></div><p class="small mute" style="margin:8px 0 0">Millones de dólares.</p></div></div></div>
       <div data-p="news" hidden><div class="panel"><div class="ph"><h2>Últimas noticias</h2><span class="small mute">Yahoo Finance</span></div><div class="pb"><ul class="news" id="nL"></ul></div></div></div>
-      <div data-p="ai" hidden><div class="panel"><div class="ph"><h2>Análisis con IA</h2><button class="btn" id="aiB" type="button">Generar análisis</button></div><div class="pb"><p class="small mute" id="aiS" style="margin:0"></p><p class="small mute" style="margin:6px 0 0">Usa tus valores, los últimos trimestres, las estimaciones de analistas y las noticias que el motor baja de internet cada mañana.</p><div class="aitext" id="aiT"></div></div></div></div>
+      <div data-p="ai" hidden><div class="panel"><div class="ph"><h2>Análisis con IA</h2><button class="btn" id="aiB" type="button">Generar análisis</button></div><div class="pb"><p class="small mute" id="aiS" style="margin:0"></p><p class="small mute" style="margin:6px 0 0">Informe profundo: calcula variaciones y márgenes de los últimos 8 trimestres, explica las causas con las noticias, revisa el consenso y sus revisiones, compara con 10 empresas del sector y estima qué se puede esperar. Usa el modelo más capaz de Claude; tarda 1 o 2 minutos.</p><div class="aitext" id="aiT"></div></div></div></div>
      </div>
      <aside class="panel ticket" id="tk" aria-label="Decisión según el método"></aside>
     </div>
@@ -977,35 +977,57 @@ function renderCalcOut(t){const c=calc(t),R=[S.cfg.reqMin,S.cfg.reqIdeal];if(!$(
 function renderAIText(txt){const box=$('#aiT');box.textContent='';if(!txt)return;for(const raw of txt.split(/\n+/)){const line=raw.trim();if(!line)continue;const m=line.match(/^([¿?A-ZÁÉÍÓÚÑ ]{4,}[?]?)(?:\s*[—:-]\s*(.*))?$/);if(m){const h=document.createElement('h4');{const z=m[1].trim().toLowerCase(),i=z.startsWith('¿')?1:0;h.textContent=z.slice(0,i)+z.charAt(i).toUpperCase()+z.slice(i+1);}box.append(h);if(m[2]){const p=document.createElement('p');p.textContent=m[2];box.append(p);}}else{const p=document.createElement('p');p.textContent=line;box.append(p);}}}
 async function loadDet(){if(S.det||S.detLoading)return;S.detLoading=true;try{const r=await fetch('data/detail.json');S.det=r.ok?await r.json():{};}catch(e){S.det={};}if(S.view==='accion')renderStock();}
 let aiBusy=false;
-async function genAI(){if(!sample||aiBusy)return;const t=S.sel,r=S.by[t]||{},c=calc(t),e=c.e,d=S.det&&S.det[t]||{};aiBusy=true;$('#aiB').disabled=true;$('#aiS').textContent='Escribiendo…';renderAIText('');
- const px=S.px[t]||{},ctx=d.ctx||{};
- const facts={ticker:t,empresa:r.name,sector:r.sector,industria:r.industry,pais:(d.country||null),fecha_hoy:new Date().toISOString().slice(0,10),
-  precio_usd:c.p,variacion_dia:px.chg,max_52s:px.hi52||null,min_52s:px.lo52||null,distancia_max_52s:d52(t),
-  nota_de_la_usuaria:NOTA(t)?NOTA(t).tag+': '+NOTA(t).texto:null,datos_del_metodo:{metodo:r.method==='banco'?'financiero: ganancia neta 12 m menos la retención necesaria para crecer 5 % según el ROE; deuda y caja en 0':'dinero del dueño = caja operativa − capex − pago en acciones',roe:r.fin&&r.fin.roe,periodo:per(r),fuente:r.src,moneda_original:r.currency||r.vcur||'USD',caja_operativa_12m_M:e.ocf,capex_12m_M:e.capex,pago_en_acciones_12m_M:e.sbc,dinero_del_dueno_M:c.oe,deuda_neta_M:c.nd,acciones_diluidas_M:e.shares,capitalizacion_M:c.mc,rendimiento_del_dueno:c.oey},
-  escenarios:{crecimiento_malo:e.gm,crecimiento_normal:e.gn,crecimiento_bueno:e.gb,origen:e.a.src,estimacion_eps:e.c.est||null},
+async function genAI(){if(!sample||aiBusy)return;const t=S.sel,r=S.by[t]||{},c=calc(t),e=c.e,d=S.det&&S.det[t]||{};aiBusy=true;$('#aiB').disabled=true;$('#aiS').textContent='Analizando a fondo (puede tardar 1 o 2 minutos)…';renderAIText('');
+ const px=S.px[t]||{},ctx=d.ctx||{},ai=S.ai&&S.ai[t];
+ // pares: misma industria (o sector), por capitalización
+ const me=ROWS.find(x=>x.t===t);let peers=ROWS.filter(x=>x.t!==t&&x.r&&x.r.kind!=='ETF'&&x.r.industry&&x.r.industry===r.industry);
+ if(peers.length<4)peers=ROWS.filter(x=>x.t!==t&&x.r&&x.r.kind!=='ETF'&&x.r.sector&&x.r.sector===r.sector);
+ peers=peers.filter(x=>x.mc).sort((a,b)=>b.mc-a.mc).slice(0,10);
+ const med=k=>{const v=peers.map(x=>x[k]).filter(Number.isFinite).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:null;};
+ const rnd=v=>Number.isFinite(v)?Math.round(v*1000)/1000:v;
+ const facts={ticker:t,empresa:r.name,sector:r.sector,industria:r.industry,pais:d.country||null,fecha_hoy:new Date().toISOString().slice(0,10),
+  precio_usd:c.p,precio_en_vivo:!!px.live,variacion_dia:px.chg,max_52s:px.hi52||null,min_52s:px.lo52||null,distancia_max_52s:d52(t),
+  nota_de_la_usuaria:NOTA(t)?NOTA(t).tag+': '+NOTA(t).texto:null,
+  datos_del_metodo:{metodo:r.method==='banco'?'financiero: ganancia neta 12 m menos la retención necesaria para crecer 5 % según el ROE; deuda y caja en 0':'dinero del dueño = caja operativa − capex − pago en acciones',roe:r.fin&&r.fin.roe,periodo_de_los_datos:per(r),fuente:r.src,moneda_original:r.currency||r.vcur||'USD',caja_operativa_12m_M:e.ocf,capex_12m_M:e.capex,pago_en_acciones_12m_M:e.sbc,dinero_del_dueno_M:c.oe,deuda_neta_M:c.nd,acciones_diluidas_M:e.shares,capitalizacion_M:c.mc,rendimiento_del_dueno:c.oey,
+   lectura_del_informe_por_ia:ai&&ai.note?{periodo:ai.pe,estado:ai.status,nota:ai.note,documento:ai.src}:null,avisos_del_motor:r.note||null},
+  escenarios:{crecimiento_real_malo:e.gm,crecimiento_real_normal:e.gn,crecimiento_real_bueno:e.gb,origen:e.a.src,inflacion_eeuu_descontada:INF(),estimacion_eps:e.c.est||null,historia_de_crecimiento:e.c.hist||null},
   valor_por_accion:{[`pidiendo_${S.cfg.reqMin}`]:c.v[0],[`pidiendo_${S.cfg.reqIdeal}`]:c.v[1]},crecimiento_que_descuenta_el_precio:impliedG(c.oe,S.cfg.reqMin,c.nd,e.shares,c.p),
-  veredicto:c.vt,alerta_valoracion_muy_alta:c.hi,historia_anual_M:d.hist,
-  ultimos_trimestres_M:ctx.q||null,moneda_estados:ctx.fcur||null,sorpresas_eps:ctx.surprises||null,estimacion_ingresos_M:ctx.revEst||null,revision_eps:ctx.epsTrend||null,crecimiento_estimado:ctx.growth||null,recomendaciones:ctx.recs||null,calendario:ctx.cal||null,
+  veredicto:c.vt,alerta_valoracion_muy_alta:c.hi,
+  historia_anual_M:d.hist,ultimos_trimestres_resultados_M:ctx.q||null,ultimos_trimestres_caja_M:ctx.qcf||null,moneda_estados:ctx.fcur||null,
+  indicadores_clave:d.ks||null,
+  analistas:{sorpresas_eps:ctx.surprises||null,estimacion_ingresos_M:ctx.revEst||null,tendencia_eps:ctx.epsTrend||null,revisiones_eps:ctx.epsRev||null,crecimiento_estimado:ctx.growth||null,recomendaciones:ctx.recs||null,precio_objetivo:ctx.pt||null,cambios_de_recomendacion:ctx.ud||null},
+  calendario:ctx.cal||null,
+  pares_del_sector:{lista:peers.map(x=>({ticker:x.t,empresa:x.name,capitalizacion_M:Math.round(x.mc),rend_dueno:rnd(x.oey),crec_normal:rnd(x.gn),margen:rnd(x.mN),vs_max_52s:rnd(x.d52),veredicto:VSHORT[x.cls]})),mediana_rend_dueno:rnd(med('oey')),mediana_crec_normal:rnd(med('gn')),mediana_margen:rnd(med('mN'))},
   noticias:(d.news||[]).map(n=>({titulo:n.title,fuente:n.pub,fecha:(n.time||'').slice(0,10),resumen:n.sum||''})),descripcion:d.summary,
-  en_mi_portafolio:!!S.hold[t],tesis:e.o.thesis||null,notas_de_datos:r.note||null};
- const prompt=`Sos analista de AMD Investments. Aplicás el método de Bernardo de García: dinero del dueño = caja operativa − capex − pago en acciones; tres escenarios de crecimiento a 10 años; valor traído a hoy pidiendo ${P(S.cfg.reqMin,0)} (mínima) y ${P(S.cfg.reqIdeal,0)} (ideal); "si no lo sé, paso"; vender solo si se rompe la tesis, aparece algo mejor o el precio supera el escenario bueno.
-Los datos de abajo vienen de los informes oficiales (SEC, CVM, CNV) y de Yahoo Finance (trimestres, estimaciones y revisiones de analistas, sorpresas de resultados, recomendaciones y noticias con resumen), actualizados esta mañana.
-Tu trabajo NO es repetir los números: es explicarlos y ponerlos en contexto.
-1. Explicá POR QUÉ los resultados son los que son: qué movió la caja, los ingresos y la ganancia en los últimos trimestres (compará trimestre contra trimestre y contra el año anterior) y qué dicen las noticias sobre eso.
-2. Juzgá si las proyecciones son confiables o se apoyan en algo puntual: ¿el crecimiento viene de varios trimestres o de uno solo? ¿hubo extraordinarios, venta de activos, cambios de moneda o de tipo de cambio? ¿cuántos analistas hay y qué tan dispersas son sus estimaciones? ¿las vienen subiendo o bajando (revisiones a 30/90 días)? ¿la empresa suele superar o fallar las estimaciones? Compará el crecimiento supuesto con la historia.
-3. Ubicá el precio: frente a los tres escenarios, al crecimiento que descuenta y al máximo de 52 semanas.
-Podés sumar contexto general que conozcas del negocio o del sector, pero marcalo con "(contexto general, verificalo)" y nunca inventes cifras. Si un dato falta o se ve raro, decilo.
-Escribí en español rioplatense, oraciones cortas, texto plano sin markdown ni asteriscos, 400 a 550 palabras, con estos títulos en líneas propias (en mayúsculas):
-EN CORTO — 2 o 3 oraciones con la conclusión.
-QUÉ EXPLICA LOS RESULTADOS
-¿SON CONFIABLES LAS PROYECCIONES? — terminá con una frase: "Confianza: alta", "media" o "baja", y por qué.
-PRECIO FRENTE A VALOR
-RIESGOS
-QUÉ VIGILAR — 3 cosas concretas para el próximo trimestre (con fecha de resultados si está).
-SEGÚN EL MÉTODO — comprar a trozos, esperar, pasar o la regla de venta que aplica. Aclarando en una frase que no es una recomendación personal.
+  en_mi_portafolio:!!S.hold[t],tesis:e.o.thesis||null};
+ const prompt=`Sos el analista de inversiones de AMD Investments. Escribís un informe profundo sobre ${r.name||t} (${DT(t)}) para una inversora que aplica el método de Bernardo de García: dinero del dueño = caja operativa − capex − pago en acciones; tres escenarios de crecimiento real (sin inflación) a 10 años y luego 2,5 %; valor traído a hoy pidiendo ${P(S.cfg.reqMin,0)} (mínima) y ${P(S.cfg.reqIdeal,0)} (ideal); "si no lo sé, paso"; vender solo si se rompe la tesis, aparece algo mejor o el precio supera el escenario bueno.
+
+QUÉ TENÉS: el JSON de abajo trae los datos oficiales (SEC, CNV y otros reguladores), los últimos 8 trimestres de resultados y de caja, la historia anual, los indicadores clave, el consenso de analistas con sus revisiones, sorpresas, precios objetivo y cambios de recomendación, 10 empresas comparables con su valuación según el mismo método, y las últimas noticias con su resumen. Todo se actualizó hoy.
+
+CÓMO TRABAJAR:
+1. Hacé los cálculos vos: variaciones trimestre contra trimestre y contra el mismo trimestre del año anterior, márgenes (bruto, operativo, neto), conversión de ganancia en caja (caja operativa / ganancia neta), capex sobre caja operativa, pago en acciones sobre caja, deuda neta en años de dinero del dueño, cuánto pesa el último trimestre en los 12 meses.
+2. Cada afirmación lleva su dato (cifra, período o fecha). Nada de "parece", "podría ser" o "no está claro" sin decir exactamente qué dato falta y qué cambiaría si fuera de una u otra forma.
+3. Explicá las causas: para cada cambio importante, decí qué lo produjo (precio, volumen, márgenes, ciclo del sector, adquisición, extraordinario, tipo de cambio) apoyándote en las noticias (citá medio y fecha) y en los números. Si la causa no surge de los datos, usá tu conocimiento del negocio y del sector, marcándolo "(contexto general)".
+4. Proyecciones: compará el crecimiento de los escenarios con la historia (5 años), con el consenso y con el crecimiento que descuenta el precio. Mirá si los analistas vienen subiendo o bajando sus estimaciones (revisiones a 7/30/90 días), qué tan dispersas están (bajo/alto), si la empresa suele superar las estimaciones y si el crecimiento esperado viene de algo recurrente o circunstancial. Da un rango numérico concreto de lo que es razonable esperar (ingresos y dinero del dueño a 2-3 años) y explicá de dónde sale.
+5. Compará con los pares: rendimiento del dueño, crecimiento y margen frente a la mediana; explicá por qué está más cara o más barata que ellos.
+6. Si hay una nota de la usuaria o un aviso del motor, tenelos en cuenta y decí si los datos lo confirman.
+
+FORMATO: español rioplatense, oraciones cortas, texto plano sin markdown ni asteriscos ni tablas, entre 900 y 1300 palabras. Títulos en mayúsculas, cada uno en su propia línea:
+EN CORTO — 3 o 4 oraciones: qué es, cómo viene, si está barata o cara según el método y la razón principal.
+QUÉ PASÓ EN LOS ÚLTIMOS RESULTADOS — cifras trimestrales y sus variaciones.
+POR QUÉ SE MUEVEN LOS NÚMEROS — causas, con noticias y fechas.
+CALIDAD DEL DINERO DEL DUEÑO — si la caja es recurrente, cuánto es mantenimiento y cuánto expansión, dilución, deuda.
+QUÉ SE PUEDE ESPERAR — rango a 2-3 años y por qué; terminá con "Confianza: alta", "media" o "baja" y los motivos.
+FRENTE A SUS PARES
+PRECIO FRENTE A VALOR — escenarios, crecimiento que descuenta el precio, qué tendría que pasar para que valga el precio de hoy.
+RIESGOS Y CATALIZADORES — con fechas cuando las haya (próximo balance).
+QUÉ VIGILAR — 3 a 5 indicadores concretos con el umbral que cambiaría la conclusión.
+SEGÚN EL MÉTODO — comprar a trozos, esperar, pasar o la regla de venta que aplica, aclarando en una frase que no es una recomendación personal.
+FUENTES — las noticias y documentos que usaste (medio, fecha y título corto), una por línea.
+
 Datos (JSON): ${JSON.stringify(facts)}`;
- try{const res=await sample(prompt,{modelTier:'default',cache:false,onText:({text})=>{renderAIText(text);}});const text=res.text;renderAIText(text);const rec={text,date:new Date().toISOString(),price:c.p};S.an[t]=rec;$('#aiS').textContent='Guardado.';if(db)try{await db.doc('analysis/'+t).set(rec);}catch(e){}}
- catch(err){if(err&&err.text)renderAIText(err.text);$('#aiS').textContent=err&&err.code==='rate_limited'?'Muchos pedidos: probá en un minuto.':err&&err.code==='not_granted'?'Permití que la página consulte a Claude.':'No se pudo generar. Probá de nuevo.';}
+ try{const res=await sample(prompt,{modelTier:'complex',effort:'high',cache:false,onText:({text})=>{renderAIText(text);}});const text=res.text;renderAIText(text);const rec={text,date:new Date().toISOString(),price:c.p,v:2};S.an[t]=rec;$('#aiS').textContent=res.truncated?'Guardado (quedó cortado: volvé a generar).':'Guardado.';if(db)try{await db.doc('analysis/'+t).set(rec);}catch(e){}}
+ catch(err){if(err&&err.text)renderAIText(err.text);$('#aiS').textContent=err&&err.code==='rate_limited'?(err.reason==='usage_limit'?'Llegaste al límite de uso de Claude: probá más tarde.':'Muchos pedidos: probá en un minuto.'):err&&err.code==='not_granted'?'Permití que la página consulte a Claude.':'No se pudo generar. Probá de nuevo.';}
  aiBusy=false;$('#aiB').disabled=false;$('#aiB').textContent='Volver a generar';}
 
 /* ===== gráfico de precios (Lightweight Charts de TradingView) ===== */

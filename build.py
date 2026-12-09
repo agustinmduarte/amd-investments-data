@@ -668,7 +668,7 @@ def yf_extras(t, cache):
         log("est", t, e)
     try:
         news = []
-        for it in (tk.news or [])[:8]:
+        for it in (tk.news or [])[:12]:
             c = it.get("content", it)
             title = c.get("title")
             link = (c.get("canonicalUrl") or {}).get("url") if isinstance(c.get("canonicalUrl"), dict) else c.get("link")
@@ -679,8 +679,8 @@ def yf_extras(t, cache):
             summ = c.get("summary") or c.get("description") or ""
             if title and link and str(link).startswith("https://"):
                 news.append({"title": title[:220], "pub": pub, "link": link, "time": when,
-                             "sum": re.sub(r"<[^>]+>", "", str(summ))[:400]})
-        out["news"] = news[:8]
+                             "sum": re.sub(r"<[^>]+>", "", str(summ))[:700]})
+        out["news"] = news[:12]
     except Exception as e:
         log("news", t, e)
     try:
@@ -688,7 +688,7 @@ def yf_extras(t, cache):
     except Exception as e:
         log("ctx", t, e)
     ci = cache.get(t)
-    if not ci or "shares" not in ci or "lfy" not in ci or ci.get("date", "") < (dt.date.today() - dt.timedelta(days=7)).isoformat():
+    if not ci or "shares" not in ci or "ks" not in ci or ci.get("date", "") < (dt.date.today() - dt.timedelta(days=7)).isoformat():
         try:
             i = tk.info or {}
             ci = {"date": TODAY, "name": i.get("longName") or i.get("shortName"), "sector": i.get("sector"),
@@ -696,7 +696,13 @@ def yf_extras(t, cache):
                   "quoteType": i.get("quoteType"), "country": i.get("country"),
                   "shares": i.get("sharesOutstanding") or i.get("impliedSharesOutstanding"),
                   "fcur": i.get("financialCurrency"), "mcap": i.get("marketCap"), "qcur": i.get("currency"),
-                  "lfy": i.get("lastFiscalYearEnd")}
+                  "lfy": i.get("lastFiscalYearEnd"),
+                  "ks": {k: i.get(k) for k in ("grossMargins", "operatingMargins", "profitMargins", "returnOnEquity",
+                                               "returnOnAssets", "revenueGrowth", "earningsGrowth", "debtToEquity",
+                                               "currentRatio", "heldPercentInsiders", "heldPercentInstitutions",
+                                               "shortPercentOfFloat", "beta", "trailingPE", "forwardPE",
+                                               "dividendYield", "payoutRatio", "fullTimeEmployees")
+                         if isinstance(i.get(k), (int, float))}}
             cache[t] = ci
         except Exception as e:
             log("info", t, e)
@@ -837,14 +843,40 @@ def yf_context(tk):
             cols = sorted(q.columns)[-8:]
             ctx["q"] = {str(c)[:10]: {k: (lambda v: round(v / 1e6, 1) if v is not None and abs(v) > 1e4 else v)(num(q.loc[r, c]))
                                      for k, r in (("rev", "Total Revenue"), ("ni", "Net Income"), ("eps", "Diluted EPS"),
-                                                  ("opInc", "Operating Income")) if r in q.index}
+                                                  ("opInc", "Operating Income"), ("gross", "Gross Profit")) if r in q.index}
                         for c in cols}
     except Exception as e:
         log("ctx q", e)
+    try:  # caja trimestral: operativa, capex, pago en acciones
+        q = tk.quarterly_cashflow
+        if q is not None and not q.empty:
+            cols = sorted(q.columns)[-8:]
+            ctx["qcf"] = {str(c)[:10]: {k: (lambda v: round(v / 1e6, 1) if v is not None else None)(num(q.loc[r, c]))
+                                       for k, r in (("ocf", "Operating Cash Flow"), ("capex", "Capital Expenditure"),
+                                                    ("fcf", "Free Cash Flow"), ("sbc", "Stock Based Compensation"),
+                                                    ("buyback", "Repurchase Of Capital Stock")) if r in q.index}
+                          for c in cols}
+    except Exception as e:
+        log("ctx qcf", e)
+    try:  # precio objetivo de analistas
+        pt = tk.analyst_price_targets
+        if isinstance(pt, dict) and pt:
+            ctx["pt"] = {k: round(v, 2) for k, v in pt.items() if isinstance(v, (int, float))}
+    except Exception as e:
+        log("ctx pt", e)
+    try:  # cambios de recomendación recientes
+        ud = tk.upgrades_downgrades
+        if ud is not None and not ud.empty:
+            ud = ud.sort_index(ascending=False).head(8)
+            ctx["ud"] = [{"fecha": str(i)[:10], "firma": r.get("Firm"), "de": r.get("FromGrade"), "a": r.get("ToGrade"),
+                          "accion": r.get("Action")} for i, r in ud.iterrows()]
+    except Exception as e:
+        log("ctx ud", e)
     for key, fn in (("surprises", lambda: recs(tk.earnings_history, cols=["epsEstimate", "epsActual", "surprisePercent"])),
                     ("revEst", lambda: recs(tk.revenue_estimate, rows=["0q", "+1q", "0y", "+1y"],
                                             cols=["avg", "low", "high", "numberOfAnalysts", "yearAgoRevenue", "growth"],
                                             mill=("avg", "low", "high", "yearAgoRevenue"))),
+                    ("epsRev", lambda: recs(tk.eps_revisions, rows=["0q", "+1q", "0y", "+1y"])),
                     ("epsTrend", lambda: recs(tk.eps_trend, rows=["0q", "+1q", "0y", "+1y"],
                                               cols=["current", "7daysAgo", "30daysAgo", "60daysAgo", "90daysAgo"])),
                     ("growth", lambda: recs(tk.growth_estimates, rows=["0q", "+1q", "0y", "+1y", "LTG"])),
@@ -1462,6 +1494,10 @@ def full():
             d["ctx"]["fcur"] = info["fcur"]
         if info.get("summary"):
             d["summary"] = info["summary"]
+        if info.get("ks"):
+            d["ks"] = info["ks"]
+        if info.get("country"):
+            d["country"] = info["country"]
         if row.get("kind") != "ETF" and not p.get("px") and row.get("ocf") is None and not ({"SP500", "NDX100"} & set(row.get("u", []))):
             continue
         rows.append({k: v for k, v in row.items() if v is not None})
