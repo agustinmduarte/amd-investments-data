@@ -953,6 +953,65 @@ def ccl_history():
     return dict(CCLH)
 
 
+CPI = []
+
+
+def cpi_history():
+    """Inflación de EE. UU. (IPC mensual CPIAUCSL de la Reserva Federal, FRED): lista [(mes, índice)]."""
+    global CPI
+    out = {}
+    r = get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL", timeout=60)
+    try:
+        for ln in (r.text.splitlines()[1:] if r else []):
+            d, _, v = ln.partition(",")
+            v = num(v)
+            if d and v:
+                out[d[:7]] = v
+    except Exception as e:
+        log("cpi", e)
+    if len(out) < 24:
+        out = load("cpi_us.json", {})
+    else:
+        save("cpi_us.json", out)
+    CPI = sorted(out.items())
+    log("IPC EE. UU.:", len(CPI), "meses", CPI[-1] if CPI else "")
+    return CPI
+
+
+def cpi_at(date):
+    """Índice de precios del mes de 'date' (o el último disponible)."""
+    if not CPI or not date:
+        return None
+    m = date[:7]
+    best = None
+    for k, v in CPI:
+        if k <= m:
+            best = v
+        else:
+            break
+    return best or CPI[0][1]
+
+
+def us_infl():
+    """Inflación de EE. UU. de los últimos 12 meses publicados."""
+    if len(CPI) < 13:
+        return None
+    return CPI[-1][1] / CPI[-13][1] - 1
+
+
+def real_usd(H):
+    """Pasa una historia en dólares de cada año a dólares de hoy (sin inflación de EE. UU.)."""
+    if not CPI:
+        return H
+    last = CPI[-1][1]
+    out = []
+    for h in H:
+        c = cpi_at(h.get("end"))
+        k = last / c if c else 1.0
+        out.append({kk: (vv * k if isinstance(vv, (int, float)) and kk not in ("fy",) else vv) for kk, vv in h.items()})
+    return out
+
+
 def ccl_at(date):
     if not CCLH or not date:
         return None
@@ -1162,6 +1221,7 @@ def fx_to_usd(cur, cache):
 
 def full():
     save("ccl_hist.json", ccl_history())
+    cpi_history()
     U = universe()
     try:
         cvm_load()
@@ -1329,7 +1389,9 @@ def full():
                     rh = usd_per(cur, h.get("end"), fxc) or r_fy
                     hist.append({kk: (round(vv * rh / 1e6, 3) if isinstance(vv, (int, float)) and kk != "fy" else vv)
                                  for kk, vv in h.items()})
-                hc = oe_cagr([h for h in hist if h.get("fy") != "12m"])
+                hc = oe_cagr(real_usd([h for h in hist if h.get("fy") != "12m"]))
+                if hc:
+                    hc["real"] = True
                 if hc:
                     row["hist"] = hc
                 detail.setdefault(t, {})["hist"] = hist
@@ -1387,7 +1449,8 @@ def full():
         rows.append({k: v for k, v in row.items() if v is not None})
         if n % 50 == 0:
             log(f"{n}/{len(U)} {t}")
-    save("screener.json", {"generatedAt": NOW, "n": len(rows), "rows": rows})
+    save("screener.json", {"generatedAt": NOW, "n": len(rows), "rows": rows,
+                           "infl": {"us": us_infl(), "asOf": CPI[-1][0] if CPI else None, "src": "IPC EE. UU. (FRED CPIAUCSL)"}})
     try:
         save("fx.json", fx_table())
     except Exception as ex:
