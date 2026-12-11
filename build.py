@@ -739,7 +739,7 @@ FIN_EXCLUDE = {"V", "MA", "PYPL", "RIOT", "HUT", "IREN", "BMNR", "COIN", "HOOD"}
 FIN_G = 0.05
 
 
-def anchor_est(est, pe, lfy):
+def anchor_est(est, pe, lfy, rev0=None):
     """Alinea el consenso con el período del dinero del dueño (12 meses a 'pe'):
     la ganancia por acción de partida se interpola entre el último año cerrado (yearAgoEps) y el año en curso,
     y el crecimiento se mide hasta el cierre del año siguiente (+1y) en los años que realmente faltan."""
@@ -761,9 +761,20 @@ def anchor_est(est, pe, lfy):
         if yrs < 0.5:
             return
         est["base0"] = base
-        # si el año en curso cae (cargo extraordinario), se parte de la ganancia del último año cerrado
-        est["base"] = round(max(base, base * (cur / base) ** f), 4)
-        est["yrs"] = round(yrs, 3)
+        est.pop("oneoff", None)
+        nxt = (est.get("next") or {}).get("avg")
+        # año en curso fuera de línea con el anterior y el siguiente = extraordinario no operativo
+        # (ganancias por inversiones, cargos contables). Si las ventas del año no caen, se ignora ese año
+        # y el crecimiento se mide del último año cerrado al año siguiente.
+        spike = nxt and cur > 1.1 * max(base, nxt) and nxt < 1.5 * base  # pico que no se sostiene al año siguiente
+        dip = nxt and cur < 0.9 * min(base, nxt) and not (rev0 is not None and rev0 < 0)
+        if spike or dip:
+            est["base"] = base
+            est["yrs"] = round((end1 - L).days / 365.25, 3)
+            est["oneoff"] = "ganancia" if spike else "cargo"
+        else:
+            est["base"] = round(base * (cur / base) ** f, 4)
+            est["yrs"] = round(yrs, 3)
         est["anchor"] = pe[:10]
     except Exception as ex:
         log("anchor", ex)
@@ -1500,7 +1511,8 @@ def full():
             if "base0" in row["est"]:
                 row["est"]["base"] = row["est"].pop("base0")
         if row.get("est"):
-            anchor_est(row["est"], row.get("pe"), info.get("lfy"))
+            rev0 = ((((ext.get("ctx") or {}).get("revEst") or {}).get("0y") or {}).get("growth"))
+            anchor_est(row["est"], row.get("pe"), info.get("lfy"), rev0)
         if is_fin_balance(row) and row.get("kind") != "ETF":
             fm = fin_method(row, fund_fin)
             if fm:
