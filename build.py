@@ -334,6 +334,9 @@ DEBT_PARTS = ["LongTermDebtNoncurrent", "LongTermDebtCurrent", "CommercialPaper"
 DEBT_ALT = ["LongTermDebt", "LongTermDebtAndCapitalLeaseObligations", "SeniorLongTermNotes", "LongTermNotesPayable",
             "ConvertibleNotesPayable", "DebtInstrumentCarryingAmount", "NotesPayable"]
 IFRS_DEBT = ["Borrowings", "NoncurrentBorrowings", "CurrentBorrowings"]
+DEBT_MORE = ["DebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "OtherLongTermDebtNoncurrent",
+             "DebtLongtermAndShorttermCombinedAmount", "LongTermDebtFairValue", "SecuredDebt", "UnsecuredDebt",
+             "OtherBorrowings", "LoansPayable"]
 CASH = ["CashAndCashEquivalentsAtCarryingValue", "CashAndCashEquivalents",
         "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"]
 STI = ["MarketableSecuritiesCurrent", "ShortTermInvestments", "AvailableForSaleSecuritiesDebtSecuritiesCurrent"]
@@ -450,6 +453,15 @@ def sec_company(facts, adr_ratio=1):
         cash = instant_any(f, CASH, cur, fy_end)
     sti = instant_any(f, STI, cur, bal_end)
     res["cash"] = (cash or 0) + (sti or 0) if (cash is not None or sti is not None) else None
+    debt_end = bal_end
+    if not any(instant_at(_units(f, n, cur), bal_end) is not None for n in DEBT_PARTS + DEBT_ALT + IFRS_DEBT + DEBT_MORE):
+        # la deuda puede venir informada a otra fecha que la caja: se usa la más reciente dentro de 120 días
+        cands = [li["end"] for n in DEBT_PARTS + DEBT_ALT + IFRS_DEBT + DEBT_MORE
+                 for li in [latest_instant(_units(f, n, cur))] if li and li["end"] <= bal_end
+                 and (dt.date.fromisoformat(bal_end) - dt.date.fromisoformat(li["end"])).days <= 120]
+        if cands:
+            debt_end = max(cands)
+    bal_end_cash, bal_end = bal_end, debt_end
     debt, parts = 0.0, 0
     for n in DEBT_PARTS:
         v = instant_at(_units(f, n, cur), bal_end)
@@ -470,8 +482,16 @@ def sec_company(facts, adr_ratio=1):
             v = instant_at(_units(f, "Borrowings", cur), bal_end)
             if v is not None:
                 debt, parts = v, 1
+    if parts == 0:
+        v = instant_any(f, DEBT_MORE, cur, bal_end)
+        if v is not None:
+            debt, parts = v, 1
+    if parts and debt_end != bal_end_cash:
+        res.setdefault("soft", []).append(f"Deuda informada al {debt_end} (la caja, al {bal_end_cash}).")
+    bal_end = bal_end_cash
     res.setdefault("soft", [])
-    res["debt"] = debt if parts else 0.0
+    # sin ningún concepto de deuda no se asume 0: se completa con Yahoo Finance más adelante
+    res["debt"] = debt if parts else None
     # para el método financiero: ganancia neta (12 meses al mismo cierre) y patrimonio actual y de hace un año
     try:
         if res.get("ttm"):
@@ -712,10 +732,10 @@ def yf_extras(t, cache):
     except Exception as e:
         log("ctx", t, e)
     ci = cache.get(t)
-    if not ci or "shares" not in ci or "ks" not in ci or ci.get("date", "") < (dt.date.today() - dt.timedelta(days=7)).isoformat():
+    if not ci or "shares" not in ci or ci.get("v", 0) < 2 or ci.get("date", "") < (dt.date.today() - dt.timedelta(days=7)).isoformat():
         try:
             i = tk.info or {}
-            ci = {"date": TODAY, "name": i.get("longName") or i.get("shortName"), "sector": i.get("sector"),
+            ci = {"date": TODAY, "v": 2, "tdebt": i.get("totalDebt"), "name": i.get("longName") or i.get("shortName"), "sector": i.get("sector"),
                   "industry": i.get("industry"), "summary": (i.get("longBusinessSummary") or "")[:700],
                   "quoteType": i.get("quoteType"), "country": i.get("country"),
                   "shares": i.get("sharesOutstanding") or i.get("impliedSharesOutstanding"),
@@ -1472,6 +1492,20 @@ def full():
                     rr = r_fy if key in ("ocf", "capex", "sbc", "capexTot", "da") else r_bal
                     row[key] = round(v * rr / 1e6, 3) if v is not None else None
                 row["shares"] = round(fund["shares"] / 1e6, 3) if fund.get("shares") else None
+                # control cruzado: la deuda de la SEC no puede ser mucho menor que la que informa Yahoo
+                try:
+                    yd, ycur = info.get("tdebt"), info.get("fcur") or cur
+                    ry = usd_per(ycur, b_end, fxc) if ycur else None
+                    if isinstance(yd, (int, float)) and yd > 0 and ry and row.get("method") != "banco":
+                        yd_usd = yd * ry / 1e6
+                        if (row.get("debt") or 0) < 0.5 * yd_usd and yd_usd > 0.02 * max(row.get("ocf") or 0, 1) * 10:
+                            fund.setdefault("soft", []).append(
+                                f"Deuda corregida con Yahoo Finance: los balances daban {row.get('debt') or 0:,.0f} M US$ y Yahoo informa "
+                                f"{yd_usd:,.0f} M US$ de deuda financiera (puede incluir arrendamientos).".replace(",", "."))
+                            row["debt"] = round(yd_usd, 3)
+                            row["debtFrom"] = "Yahoo"
+                except Exception as ex:
+                    log("deuda yahoo", t, ex)
                 fund_fin = {k: (fund[k] * (r_fy if k == "ni" else r_bal) / 1e6 if fund.get(k) is not None else None) for k in ("ni", "eq", "eq0")}
                 row["pe"] = fund.get("fyEnd")
                 for key in ("form", "fy", "filed", "accn", "src", "sharesFrom", "balanceEnd"):
