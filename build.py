@@ -750,6 +750,19 @@ def yf_extras(t, cache):
             cache[t] = ci
         except Exception as e:
             log("info", t, e)
+    if ci and any(w in (ci.get("industry") or "").lower() for w in FIN_IND) and ci.get("roeAt") != ci.get("date"):
+        # ROE de cada año cerrado (ganancia / patrimonio al mismo cierre: misma moneda aunque haya inflación)
+        try:
+            inc, bs = tk.income_stmt, tk.balance_sheet
+            rh = {}
+            for c in inc.columns:
+                n = num(inc.loc["Net Income Common Stockholders", c]) if "Net Income Common Stockholders" in inc.index else None
+                e = num(bs.loc["Stockholders Equity", c]) if (bs is not None and "Stockholders Equity" in bs.index and c in bs.columns) else None
+                if n is not None and e and e > 0:
+                    rh[str(c)[:4]] = round(n / e, 4)
+            ci["roeH"], ci["roeAt"] = rh, ci.get("date")
+        except Exception as e:
+            log("roeH", t, e)
     out["info"] = ci or {}
     return out
 
@@ -858,7 +871,7 @@ def is_fin_balance(row):
     return any(w in ind for w in FIN_IND) and "broker" not in ind
 
 
-def fin_method(row, ff):
+def fin_method(row, ff, roe_h=None):
     """Método financiero (equivalente al dinero del dueño): ganancia neta 12 m menos lo que hay que retener
     para que el patrimonio crezca al 5 %: retención = 5 % / ROE (tope 100 %). Deuda y caja en 0 (son su materia prima)."""
     ni, eq, eq0 = ff.get("ni"), ff.get("eq"), ff.get("eq0")
@@ -866,17 +879,33 @@ def fin_method(row, ff):
         return None
     avg = (eq + eq0) / 2 if eq0 and eq0 > 0 else eq
     roe = ni / avg
+    ni12, roe12, ciclo = ni, roe, None
+    hv = sorted(v for v in (roe_h or {}).values() if isinstance(v, (int, float)))
+    if len(hv) >= 3:
+        roe_n = hv[len(hv) // 2] if len(hv) % 2 else (hv[len(hv) // 2 - 1] + hv[len(hv) // 2]) / 2
+        if roe_n > FIN_G and roe < roe_n / 2:
+            # año malo (mora, cargos): se valúa con la rentabilidad normal de sus últimos años, con aviso
+            ni, roe = roe_n * eq, roe_n
+            ciclo = roe_n
     ret = 1.0 if roe <= FIN_G else FIN_G / roe
     keep = max(ni, 0) * ret
     row["fin"] = {"ocf": row.get("ocf"), "capex": row.get("capex"), "sbc": row.get("sbc"), "debt": row.get("debt"),
-                  "cash": row.get("cash"), "ni": round(ni, 3), "eq": round(eq, 3), "eq0": round(eq0, 3) if eq0 else None,
-                  "roe": round(roe, 4), "ret": round(ret, 4)}
+                  "cash": row.get("cash"), "ni": round(ni12, 3), "eq": round(eq, 3), "eq0": round(eq0, 3) if eq0 else None,
+                  "roe": round(roe12, 4), "ret": round(ret, 4)}
+    if ciclo:
+        row["fin"].update({"roeN": round(ciclo, 4), "niN": round(ni, 3), "ni12": round(ni12, 3), "roeH": roe_h})
     row.update({"ocf": round(ni, 3), "capex": round(keep, 3), "sbc": 0.0, "debt": 0.0, "cash": 0.0, "method": "banco"})
     row.pop("capexTot", None)
     row.pop("da", None)
     oe = ni - keep
     es = lambda v, d=0: f"{v:,.{d}f}".replace(",", "_").replace(".", ",").replace("_", ".")
-    return (f"Método financiero: ganancia neta 12 m US$ {es(ni)} M, ROE {es(roe * 100, 1)} %; retiene {es(ret * 100)} % "
+    pre = ""
+    if ciclo:
+        serie = ", ".join(f"{y}: {es(v * 100, 1)} %" for y, v in sorted((roe_h or {}).items()))
+        pre = (f"Año malo: el ROE de 12 meses es {es(roe12 * 100, 1)} % (ganancia US$ {es(ni12)} M), muy por debajo de su ROE normal "
+               f"({serie}; mediana {es(ciclo * 100, 1)} %). Se valúa con la mediana: ganancia normal = patrimonio × {es(ciclo * 100, 1)} %. "
+               f"Si creés que no vuelve a esos niveles, cargá tu ganancia en la calculadora. ")
+    return pre + (f"Método financiero: ganancia neta {'normal' if ciclo else '12 m'} US$ {es(ni)} M, ROE {es(roe * 100, 1)} %; retiene {es(ret * 100)} % "
             f"para crecer al 5 % (va como capex). Dinero del dueño US$ {es(oe)} M. Deuda y caja en 0.")
 
 
@@ -1496,7 +1525,8 @@ def full():
                 try:
                     yd, ycur = info.get("tdebt"), info.get("fcur") or cur
                     ry = usd_per(ycur, b_end, fxc) if ycur else None
-                    if isinstance(yd, (int, float)) and yd > 0 and ry and row.get("method") != "banco":
+                    if isinstance(yd, (int, float)) and yd > 0 and ry and not is_fin_balance(row) \
+                            and not any(w in (info.get("industry") or "").lower() for w in FIN_IND):
                         yd_usd = yd * ry / 1e6
                         if (row.get("debt") or 0) < 0.5 * yd_usd and yd_usd > 0.02 * max(row.get("ocf") or 0, 1) * 10:
                             fund.setdefault("soft", []).append(
@@ -1548,7 +1578,7 @@ def full():
             rev0 = ((((ext.get("ctx") or {}).get("revEst") or {}).get("0y") or {}).get("growth"))
             anchor_est(row["est"], row.get("pe"), info.get("lfy"), rev0)
         if is_fin_balance(row) and row.get("kind") != "ETF":
-            fm = fin_method(row, fund_fin)
+            fm = fin_method(row, fund_fin, info.get("roeH"))
             if fm:
                 soft.append(fm)
             elif row.get("method") != "banco":
