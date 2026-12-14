@@ -1,4 +1,4 @@
-2026-12-14T14:21:07+00:00
+2026-12-14T20:20:47+00:00
 CCL histórico: 5095 días 2013-01-02 a 2026-12-14
 Precios Yahoo: 811 de 811
-CCL implícito 1765.03 con 398 CEDEARs; referencia 1763.7
+CCL implícito 1762.98 con 399 CEDEARs; referencia 1764.0
