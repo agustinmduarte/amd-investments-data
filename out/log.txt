@@ -1,4 +1,4 @@
-2026-12-15T05:59:23+00:00
+2026-12-15T09:20:56+00:00
 CCL histórico: 5095 días 2013-01-02 a 2026-12-14
 IPC EE. UU.: 958 meses ('2026-11', 337.196)
 S&P 500: 503 Nasdaq 100: 0
@@ -14,8 +14,6 @@ CCL implícito 1765.19 con 399 CEDEARs; referencia 1764.0
 Descargando companyfacts de la SEC…
 ZIP: ok
 0/818 A
-HTTP 522 https://api.frankfurter.app/2026-09-30?from=BRL&to=USD
-HTTP 520 https://api.frankfurter.app/2026-09-30?from=BRL&to=USD
 CVM ABEV 12 meses a 2026-09-30 28802 M BRL
 ADR ? AGRO 0.74
 HTTP 404 https://api.frankfurter.app/2025-12-31?from=CLP&to=USD
